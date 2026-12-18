@@ -41,6 +41,10 @@ python manage.py create_demo         # build the polished demo account
 python runGunicorn.py                # serves on http://localhost:8001
 ```
 
+`DEBUG` is off by default. Set `DJANGO_DEBUG=1` for local debugging, and set
+`DJANGO_SECRET_KEY` anywhere other than your own machine (without it a public
+local-dev key is used and a warning is printed).
+
 `runGunicorn.py` sets `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` (a macOS-only
 fork-safety workaround for numpy/sklearn; ignored on Linux).
 

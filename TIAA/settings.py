@@ -10,6 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
+import os
+import warnings
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -21,14 +23,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 APP_NAME = 'TARA'
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
+# Secrets and debug come from the environment so the committed code is safe to
+# deploy. In production both are set in /etc/tiaa/tiaa.env (systemd EnvironmentFile).
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-x3rrz)v&%f3^!hw#t63+yu!15%za+l7)nge%g4!)(smia$f!04'
+# DEBUG is off unless explicitly enabled: export DJANGO_DEBUG=1 for local work.
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true', 'yes')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# The fallback key is public (it is in git history) and only for local runs;
+# production always sets DJANGO_SECRET_KEY.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or 'django-insecure-local-dev-only'
+if not os.environ.get('DJANGO_SECRET_KEY'):
+    warnings.warn('DJANGO_SECRET_KEY is not set; using the insecure local-dev key.')
 
 ALLOWED_HOSTS = ["tara.echopalette.in", "localhost", "127.0.0.1", "0.0.0.0"]
 
